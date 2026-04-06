@@ -1,0 +1,78 @@
+---
+title: "Environment management"
+description: "Add, edit, and delete monitored environments from the Environment Management screen."
+keywords: ["environment management", "add environment", "edit environment", "delete environment", "management"]
+---
+
+The Environment Management screen (`/management`) is where you control which environments EduAirControl monitors. From here you can add new environments, update their details, and remove ones that are no longer needed.
+
+## Management cards
+
+Every environment appears as a management card listing its **name**, **capacity**, and **location**. Edit and delete controls appear on each card.
+
+## Empty state
+
+If no environments have been added yet, the management list displays an empty state message. Use the **Add Environment** button to create your first environment.
+
+## Managing environments
+
+<Tabs>
+  <Tab title="Add">
+    Use the add flow to register a new environment for monitoring.
+
+    <Steps>
+      <Step title="Open the add form">
+        Click **Add Environment** at the top of the management screen. A modal form opens.
+      </Step>
+      <Step title="Fill in the environment details">
+        Complete the form fields:
+
+        | Field | Required | Description |
+        |-------|----------|-------------|
+        | **Name** | Yes | Display name for the environment (e.g., "Room 204") |
+        | **Capacity** | No | Maximum number of occupants (numeric) |
+        | **Location** | No | Physical location descriptor (e.g., "Building A, Floor 2"). Defaults to "Unknown" if left blank. |
+      </Step>
+      <Step title="Save the environment">
+        Click **Add** to create the environment. The modal closes and the new environment appears in the management list immediately.
+      </Step>
+    </Steps>
+
+    <Note>
+      The **Name** field is required. The form will not save until you provide a name.
+    </Note>
+  </Tab>
+
+  <Tab title="Edit">
+    Use the edit flow to update the details of an existing environment.
+
+    <Steps>
+      <Step title="Open the edit form">
+        Locate the environment card you want to update and click **Edit**. A modal form opens pre-filled with the environment's current name, capacity, and location.
+      </Step>
+      <Step title="Update the fields">
+        Modify any of the three fields — name, capacity, or location — as needed.
+      </Step>
+      <Step title="Save your changes">
+        Click **Save** to apply the changes. The modal closes and the management card updates to reflect the new values.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Delete">
+    Use the delete flow to permanently remove an environment from EduAirControl.
+
+    <Steps>
+      <Step title="Initiate deletion">
+        Locate the environment card you want to remove and click **Delete**. A confirmation modal appears.
+      </Step>
+      <Step title="Confirm the deletion">
+        Review the confirmation prompt and click **Delete** to proceed, or **Cancel** to go back without making changes.
+      </Step>
+    </Steps>
+
+    <Warning>
+      Deleting an environment is permanent. All monitoring data associated with the environment is removed and cannot be recovered. Make sure you intend to remove the environment before confirming.
+    </Warning>
+  </Tab>
+</Tabs>

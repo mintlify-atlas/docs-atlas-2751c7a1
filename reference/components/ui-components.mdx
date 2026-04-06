@@ -1,0 +1,282 @@
+---
+title: 'UI components'
+description: 'Generic, reusable UI primitives used throughout EduAirControl.'
+keywords: ['components', 'ui', 'button', 'input', 'checkbox', 'divider', 'modal']
+---
+
+All UI primitives live under `src/components/ui/` and are re-exported from a single barrel file.
+
+## Barrel export
+
+```js src/components/ui/index.js
+export { default as Button } from './Button'
+export { default as Input } from './Input'
+export { default as Divider } from './Divider'
+export { default as Checkbox } from './Checkbox'
+export { default as BackButton } from './BackButton'
+export { default as EditModal } from './EditModal'
+```
+
+Import any component from the barrel:
+
+```jsx
+import { Button, Input, Checkbox } from '../components/ui'
+```
+
+---
+
+## BackButton
+
+An icon-only button that renders a left-arrow (`←`) and is used to navigate back in authentication and detail screens.
+
+### Props
+
+<ParamField path="onClick" type="function">
+  Callback invoked when the button is clicked. Typically calls the browser history back action or a custom navigation handler.
+</ParamField>
+
+### Usage
+
+```jsx
+import { BackButton } from '../components/ui'
+
+function EnvironmentDetail() {
+  const navigate = useNavigate()
+
+  return (
+    <>
+      <BackButton onClick={() => navigate(-1)} />
+      <h1>Classroom A</h1>
+    </>
+  )
+}
+```
+
+---
+
+## Button
+
+A general-purpose button with configurable label, type, click handler, and CSS class.
+
+### Props
+
+<ParamField path="text" type="string">
+  Label text rendered inside the button.
+</ParamField>
+
+<ParamField path="onClick" type="function">
+  Click handler called when the button is activated.
+</ParamField>
+
+<ParamField path="className" type="string">
+  CSS class name applied to the `<button>` element. Use to apply variant styles (e.g. `btn-primary`, `btn-danger`).
+</ParamField>
+
+<ParamField path="type" type="string" default="button">
+  HTML button type. Accepts `"button"`, `"submit"`, or `"reset"`.
+</ParamField>
+
+### Usage
+
+```jsx
+import { Button } from '../components/ui'
+
+function LoginForm() {
+  return (
+    <form>
+      {/* ... */}
+      <Button
+        text="Sign in"
+        type="submit"
+        className="btn-primary"
+      />
+    </form>
+  )
+}
+```
+
+---
+
+## Checkbox
+
+A labelled checkbox input that wraps a native `<input type="checkbox">`. Commonly used for the "Remember me" option on the login screen.
+
+### Props
+
+<ParamField path="label" type="string">
+  Text displayed next to the checkbox.
+</ParamField>
+
+<ParamField path="checked" type="boolean">
+  Controlled checked state.
+</ParamField>
+
+<ParamField path="onChange" type="function">
+  Change handler called when the checkbox is toggled. Receives the native change event.
+</ParamField>
+
+### Usage
+
+```jsx
+import { useState } from 'react'
+import { Checkbox } from '../components/ui'
+
+function LoginForm() {
+  const [rememberMe, setRememberMe] = useState(false)
+
+  return (
+    <Checkbox
+      label="Remember me"
+      checked={rememberMe}
+      onChange={(e) => setRememberMe(e.target.checked)}
+    />
+  )
+}
+```
+
+---
+
+## Divider
+
+A horizontal rule with an optional centered text label. Used to separate sections of a form — for example, between the primary login action and an OAuth option.
+
+### Props
+
+<ParamField path="text" type="string">
+  Text rendered in the center of the divider line. Omit to render a plain horizontal rule.
+</ParamField>
+
+### Usage
+
+```jsx
+import { Divider } from '../components/ui'
+
+function LoginForm() {
+  return (
+    <>
+      <Button text="Sign in" type="submit" className="btn-primary" />
+      <Divider text="or" />
+      <Button text="Continue with Google" className="btn-google" />
+    </>
+  )
+}
+```
+
+---
+
+## EditModal
+
+A modal dialog for editing a single profile or settings field. When `field` is `"dateFormat"`, it renders a chip-selector with live preview instead of a plain text input.
+
+### Props
+
+<ParamField path="field" type="string" required>
+  The name of the field being edited (e.g. `"username"`, `"email"`, `"dateFormat"`). Drives the modal title and determines which editing UI is displayed.
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  The current value of the field. Used as the initial value of the internal state.
+</ParamField>
+
+<ParamField path="onSave" type="function" required>
+  Callback invoked when the user confirms the change. Called with `(field, newValue)`.
+</ParamField>
+
+<ParamField path="onClose" type="function" required>
+  Callback invoked when the modal is dismissed — either by clicking the close button, pressing Cancel, or clicking the overlay.
+</ParamField>
+
+### Usage
+
+```jsx
+import { useState } from 'react'
+import { EditModal } from '../components/ui'
+
+function ProfilePage() {
+  const [editing, setEditing] = useState(null) // { field, value }
+
+  const handleSave = (field, newValue) => {
+    console.log(`Saving ${field}:`, newValue)
+  }
+
+  return (
+    <>
+      <button onClick={() => setEditing({ field: 'username', value: 'john_doe' })}>
+        Edit username
+      </button>
+
+      {editing && (
+        <EditModal
+          field={editing.field}
+          value={editing.value}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+<Tip>
+  Pass `field="dateFormat"` to display the built-in date-format chip selector with a live preview of today's date in each format.
+</Tip>
+
+---
+
+## Input
+
+A labelled text input wrapped in a container `div.input-group`. Used in authentication forms and wherever a labelled field is needed.
+
+### Props
+
+<ParamField path="label" type="string">
+  Text displayed in the `<label>` element above the input.
+</ParamField>
+
+<ParamField path="type" type="string">
+  HTML input type (e.g. `"text"`, `"password"`, `"email"`).
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown when the field is empty.
+</ParamField>
+
+<ParamField path="value" type="string">
+  Controlled value of the input.
+</ParamField>
+
+<ParamField path="onChange" type="function">
+  Change handler called on each keystroke. Receives the native change event.
+</ParamField>
+
+### Usage
+
+```jsx
+import { useState } from 'react'
+import { Input } from '../components/ui'
+
+function LoginForm() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  return (
+    <form>
+      <Input
+        label="Email"
+        type="email"
+        placeholder="you@school.edu"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <Input
+        label="Password"
+        type="password"
+        placeholder="Enter your password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+    </form>
+  )
+}
+```

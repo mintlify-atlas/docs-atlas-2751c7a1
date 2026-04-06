@@ -1,0 +1,75 @@
+---
+title: 'Internationalization'
+description: 'Change the display language, date format, and timezone in EduAirControl to match your region and preferences.'
+keywords: ['language', 'internationalization', 'i18n', 'date format', 'timezone', 'settings']
+---
+
+EduAirControl supports multiple languages and lets you configure how dates and times are displayed throughout the app. All of these settings live in **Settings → Language & Dates**.
+
+## Change the display language
+
+<Steps>
+  <Step title="Open Settings">
+    Click **Settings** in the navigation bar.
+  </Step>
+  <Step title="Go to Language & Dates">
+    Scroll to the **Languages and Dates** section.
+  </Step>
+  <Step title="Open the language picker">
+    Click the **Update** button next to the **Language** field. A modal appears listing the available languages.
+  </Step>
+  <Step title="Select your language">
+    Click the language you want. The interface switches to that language immediately and the modal closes.
+  </Step>
+</Steps>
+
+Your language preference is saved automatically and restored the next time you log in.
+
+## Supported languages
+
+| Language | Display name | Language code |
+|---|---|---|
+| Spanish | Español | `es` |
+| English | English | `en` |
+| French | Français | `fr` |
+| Portuguese | Português | `pt` |
+
+## Change the date format
+
+<Steps>
+  <Step title="Open Settings">
+    Click **Settings** in the navigation bar.
+  </Step>
+  <Step title="Go to Language & Dates">
+    Scroll to the **Languages and Dates** section.
+  </Step>
+  <Step title="Open the date format picker">
+    Click the **Update** button next to the **Date format** field. A modal opens displaying six preset format options, each showing a live preview of today's date in that format.
+  </Step>
+  <Step title="Select a format and save">
+    Click the format chip you prefer — available options include `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY-MM-DD`, `DD-MM-YYYY`, `DD.MM.YYYY`, and `YYYY/MM/DD`. Then click **Save**. The selected format is applied across the entire app immediately.
+  </Step>
+</Steps>
+
+<Note>
+  The date format setting affects how dates appear throughout EduAirControl — including sensor reading timestamps, activity logs, and any exported data. Make sure the format you enter matches the convention expected by your team or institution.
+</Note>
+
+## Configure timezone
+
+EduAirControl can detect your timezone automatically using your browser's locale settings, or you can select a specific city manually.
+
+<Steps>
+  <Step title="Open Settings">
+    Click **Settings** in the navigation bar.
+  </Step>
+  <Step title="Go to Language & Dates">
+    Scroll to the **Languages and Dates** section and locate the **Automatic timezone** row.
+  </Step>
+  <Step title="Choose auto-detect or manual">
+    - **Auto-detect (default):** Leave the **Automatic timezone** toggle enabled. EduAirControl uses your browser's timezone automatically.
+    - **Manual:** Turn the toggle off. A dropdown appears listing world cities with their UTC offsets. Select the city that matches your timezone.
+  </Step>
+</Steps>
+
+The available manual timezone options include cities across the Americas, Europe, Asia, and Australia, each shown with its UTC offset.

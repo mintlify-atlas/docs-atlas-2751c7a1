@@ -1,0 +1,74 @@
+---
+title: "Dashboard"
+description: "Monitor all your environments at a glance with real-time air quality status, metric readings, and quick filters."
+keywords: ["dashboard", "environment cards", "filter", "status", "air quality", "favorites"]
+---
+
+The dashboard (`/dashboard`) is the central view in EduAirControl. It displays a grid of environment cards, each showing the current air quality status and live readings for all four monitored metrics.
+
+## Environment cards
+
+Each card in the grid shows the following information for a single environment:
+
+- **Name** — the environment's display name
+- **Status** — Normal, Warning, or Alert, shown in the corresponding status color
+- **Temperature** — current reading in °C, with the ideal range displayed below
+- **Humidity** — current reading in %, with the ideal range displayed below
+- **CO₂** — current reading in ppm, with the ideal range displayed below
+- **Noise** — current reading in dB, with the ideal range displayed below
+- **Air quality** — an overall quality label (Good, Regular, or Bad) shown in the card footer
+
+## Status levels and color scheme
+
+Status is determined automatically based on whether the current metric readings fall within the ideal ranges. The color of the status label on each card reflects the current status level.
+
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Normal | Green (`#4CAF50`) | All metrics are within ideal ranges |
+| Warning | Yellow (`#FFC107`) | One or more metrics are approaching unsafe levels |
+| Alert | Red (`#F44336`) | One or more metrics have exceeded safe thresholds |
+
+## Ideal metric ranges
+
+EduAirControl uses the following thresholds to evaluate each metric:
+
+| Metric | Ideal Range | Unit |
+|--------|-------------|------|
+| Temperature | 18 – 24 | °C |
+| Humidity | 40 – 60 | % |
+| CO₂ | < 1000 | ppm |
+| Noise | < 50 | dB |
+
+<Info>
+  The ideal range for each metric is shown directly on its card tile so you can compare the current reading against the threshold at a glance.
+</Info>
+
+## Filtering environments
+
+The filter bar at the top of the dashboard lets you narrow the displayed cards by status. Four filter options are available:
+
+| Filter | Behavior |
+|--------|----------|
+| **All** | Navigates to the [All Environments](/features/environments) screen for a full list view |
+| **Normal** | Shows only environments with Normal status |
+| **Warning** | Shows only environments with Warning status |
+| **Alert** | Shows only environments with Alert status |
+
+The **Warning** and **Alert** filters display a count badge showing how many environments currently match that status. Clicking an active filter a second time does not deselect it — navigate to a different filter or reload the page to reset.
+
+<Note>
+  Clicking **All** takes you to `/all-environments`, which provides additional multi-field filtering by name, CO₂, noise, and temperature.
+</Note>
+
+## Marking environments as favorites
+
+Each environment card has a heart icon in the top-right corner. Clicking it toggles the favorite state for that environment:
+
+- An outlined heart indicates the environment is not favorited.
+- A filled heart indicates the environment is favorited.
+
+Favorited environments appear on the [Favorites](/features/favorites) screen at `/favorites`, where you can view them independently from the full dashboard grid.
+
+<Tip>
+  Use favorites to pin the classrooms or labs you monitor most often — for example, a science lab that regularly approaches CO₂ limits.
+</Tip>

@@ -1,0 +1,111 @@
+---
+title: "Settings"
+description: "Configure appearance, language, date format, and timezone preferences in EduAirControl."
+keywords: ["settings", "dark mode", "theme", "language", "date format", "timezone", "accessibility", "colorblind"]
+---
+
+The Settings page (`/settings`) is organized into two sections: **Appearance** and **Language & Dates**. All changes take effect immediately and are saved to your browser automatically — there is no separate save button.
+
+<AccordionGroup>
+  <Accordion title="Appearance" icon="palette" defaultOpen={true}>
+    The Appearance section controls how EduAirControl looks on your screen.
+
+    ### Dark mode
+
+    Click the toggle next to **Dark Mode** to switch between light and dark interfaces. The toggle shows **Enabled** or **Disabled** to reflect the current state. The change is applied to the entire application instantly.
+
+    <Tip>
+      Use dark mode in low-light environments such as control rooms or evening monitoring sessions to reduce eye strain.
+    </Tip>
+
+    ### Accessible color themes
+
+    EduAirControl includes four color themes designed to support different types of color vision. Click any theme card in the theme picker to apply it.
+
+    | Theme | Best for |
+    |-------|----------|
+    | **Normal** | Standard color vision (default) |
+    | **Protanopia** | Reduced sensitivity to red light |
+    | **Deuteranopia** | Reduced sensitivity to green light |
+    | **Tritanopia** | Reduced sensitivity to blue light |
+
+    The currently active theme shows a checkmark on its card. The theme preview cards adapt to your dark mode setting so you can see an accurate preview before selecting.
+
+    <Tip>
+      If you are unsure which theme to choose, try each one and select whichever makes the status indicators (Normal, Warning, Alert) easiest to distinguish on the dashboard.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Language & Dates" icon="globe">
+    The Language & Dates section controls the display language, date format, and timezone used throughout EduAirControl.
+
+    ### Language
+
+    Click the **Update** button next to **Language** to open the language picker. Select one of the four available languages:
+
+    | Language | Code |
+    |----------|------|
+    | Español | `es` |
+    | English | `en` |
+    | Français | `fr` |
+    | Português | `pt` |
+
+    The interface switches to the selected language immediately. Click anywhere outside the picker to close it without changing your selection.
+
+    ### Date format
+
+    Click the **Update** button next to **Date Format** to open the date format picker. Select from one of the six preset formats:
+
+    | Format | Example |
+    |--------|---------|
+    | `DD/MM/YYYY` | 15/03/2024 |
+    | `MM/DD/YYYY` | 03/15/2024 |
+    | `YYYY-MM-DD` | 2024-03-15 |
+    | `DD-MM-YYYY` | 15-03-2024 |
+    | `DD.MM.YYYY` | 15.03.2024 |
+    | `YYYY/MM/DD` | 2024/03/15 |
+
+    A live preview shows how today's date looks in each format. Click a format chip to select it, then click **Save** to apply it throughout the application.
+
+    ### Timezone
+
+    EduAirControl can detect your timezone automatically or let you set it manually.
+
+    - **Auto-detect enabled** (default): Toggle the **Auto Timezone** switch to **Enabled**. EduAirControl uses your browser's reported timezone.
+    - **Manual selection**: Toggle the **Auto Timezone** switch to **Disabled**. A dropdown appears below the toggle. Select your timezone from the list.
+
+    <Tip>
+      If your institution spans multiple time zones, disable auto-detection and set the timezone that matches the location of the environments you monitor most often.
+    </Tip>
+
+    #### Available timezones
+
+    | Timezone | UTC offset |
+    |----------|------------|
+    | Bogotá | UTC-5 |
+    | Lima | UTC-5 |
+    | Ciudad de México | UTC-6 |
+    | Nueva York | UTC-5 / UTC-4 |
+    | Los Ángeles | UTC-8 / UTC-7 |
+    | São Paulo | UTC-3 |
+    | Santiago | UTC-4 / UTC-3 |
+    | Londres | UTC+0 / UTC+1 |
+    | Madrid | UTC+1 / UTC+2 |
+    | París | UTC+1 / UTC+2 |
+    | Tokio | UTC+9 |
+    | Dubái | UTC+4 |
+    | Sídney | UTC+10 / UTC+11 |
+
+    Offsets marked with two values (e.g., UTC-5 / UTC-4) reflect standard time and daylight saving time respectively.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## How preferences are saved
+
+All settings — dark mode, color theme, language, date format, and timezone — are saved to your browser's local storage as soon as you make a change. You do not need to click a save button.
+
+<Note>
+  Preferences are stored per browser and per device. If you access EduAirControl from a different browser or device, you will need to configure your preferences again.
+</Note>

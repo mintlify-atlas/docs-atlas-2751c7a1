@@ -1,0 +1,164 @@
+---
+title: 'Constants'
+description: 'Shared constants for environment status, air quality, ideal metric ranges, and color mappings in EduAirControl.'
+keywords: ['constants', 'STATUS', 'QUALITY', 'IDEAL_RANGES', 'STATUS_COLORS', 'QUALITY_COLORS', 'i18n', 'environments']
+---
+
+EduAirControl defines five exported constants in `src/constants/environments.js`. They provide a single source of truth for status labels, quality labels, acceptable metric ranges, and the color codes used throughout the dashboard.
+
+---
+
+## STATUS
+
+```js
+export const STATUS = {
+  NORMAL:  'dashboard.statusNormal',
+  WARNING: 'dashboard.statusWarning',
+  ALERT:   'dashboard.statusAlert',
+}
+```
+
+Three i18n keys that represent the operational status of a monitored classroom environment.
+
+| Key | Value (i18n key) | Meaning |
+|-----|-----------------|---------|
+| `STATUS.NORMAL` | `dashboard.statusNormal` | All sensor readings are within acceptable ranges. |
+| `STATUS.WARNING` | `dashboard.statusWarning` | One or more readings are approaching the limit. |
+| `STATUS.ALERT` | `dashboard.statusAlert` | One or more readings have exceeded the safe limit. |
+
+The values are i18n keys resolved at runtime by the application's translation layer. Use these constants — never the raw key strings — so that renaming a translation key requires only a single change.
+
+```jsx
+import { STATUS } from '../constants/environments'
+import { useTranslation } from 'react-i18next'
+
+export function StatusBadge({ status }) {
+  const { t } = useTranslation()
+  return <span>{t(status)}</span>
+}
+
+// Usage
+<StatusBadge status={STATUS.WARNING} />
+```
+
+---
+
+## QUALITY
+
+```js
+export const QUALITY = {
+  GOOD:    'dashboard.qualityGood',
+  REGULAR: 'dashboard.qualityRegular',
+  BAD:     'dashboard.qualityBad',
+}
+```
+
+Three i18n keys that represent the overall air quality level of an environment.
+
+| Key | Value (i18n key) | Meaning |
+|-----|-----------------|---------|
+| `QUALITY.GOOD` | `dashboard.qualityGood` | Air quality is healthy and well within ideal ranges. |
+| `QUALITY.REGULAR` | `dashboard.qualityRegular` | Air quality is acceptable but beginning to degrade. |
+| `QUALITY.BAD` | `dashboard.qualityBad` | Air quality is poor and requires attention. |
+
+Like `STATUS`, the values are i18n keys. Always reference `QUALITY.GOOD`, `QUALITY.REGULAR`, and `QUALITY.BAD` rather than the raw strings.
+
+---
+
+## IDEAL_RANGES
+
+```js
+export const IDEAL_RANGES = {
+  temperature: '18–24°C',
+  humidity:    '40–60%',
+  co2:         '< 1000 ppm',
+  noise:       '< 50 dB',
+}
+```
+
+Human-readable strings describing the healthy range for each sensor metric. These values are intended for display in tooltips, legend panels, and informational callouts — they are not numeric bounds for comparison logic.
+
+| Metric | Key | Ideal range | Unit |
+|--------|-----|-------------|------|
+| Temperature | `temperature` | 18–24 | °C |
+| Relative humidity | `humidity` | 40–60 | % |
+| Carbon dioxide | `co2` | < 1000 | ppm |
+| Ambient noise | `noise` | < 50 | dB |
+
+<Note>
+  These are display strings, not numbers. If you need to programmatically compare a sensor reading against a threshold, define separate numeric constants rather than parsing these strings.
+</Note>
+
+---
+
+## STATUS_COLORS
+
+```js
+export const STATUS_COLORS = {
+  [STATUS.NORMAL]:  '#4CAF50',
+  [STATUS.WARNING]: '#FFC107',
+  [STATUS.ALERT]:   '#F44336',
+}
+```
+
+Maps each `STATUS` constant to its hex color code. The computed property keys expand to the i18n key strings at module evaluation time, so the object looks like this at runtime:
+
+```js
+{
+  'dashboard.statusNormal':  '#4CAF50',
+  'dashboard.statusWarning': '#FFC107',
+  'dashboard.statusAlert':   '#F44336',
+}
+```
+
+| Status | Color | Hex |
+|--------|-------|-----|
+| `STATUS.NORMAL` | Green | `#4CAF50` |
+| `STATUS.WARNING` | Yellow | `#FFC107` |
+| `STATUS.ALERT` | Red | `#F44336` |
+
+Look up a color by passing a `STATUS` constant as the key:
+
+```js
+import { STATUS, STATUS_COLORS } from '../constants/environments'
+
+const color = STATUS_COLORS[STATUS.ALERT] // '#F44336'
+```
+
+---
+
+## QUALITY_COLORS
+
+```js
+export const QUALITY_COLORS = {
+  [QUALITY.GOOD]:    '#4CAF50',
+  [QUALITY.REGULAR]: '#FFC107',
+  [QUALITY.BAD]:     '#F44336',
+}
+```
+
+Maps each `QUALITY` constant to its hex color code using the same palette as `STATUS_COLORS`. At runtime the object expands to:
+
+```js
+{
+  'dashboard.qualityGood':    '#4CAF50',
+  'dashboard.qualityRegular': '#FFC107',
+  'dashboard.qualityBad':     '#F44336',
+}
+```
+
+| Quality | Color | Hex |
+|---------|-------|-----|
+| `QUALITY.GOOD` | Green | `#4CAF50` |
+| `QUALITY.REGULAR` | Yellow | `#FFC107` |
+| `QUALITY.BAD` | Red | `#F44336` |
+
+```js
+import { QUALITY, QUALITY_COLORS } from '../constants/environments'
+
+const color = QUALITY_COLORS[QUALITY.BAD] // '#F44336'
+```
+
+<Tip>
+  `STATUS_COLORS` and `QUALITY_COLORS` share the same three hex values intentionally. This keeps the visual language consistent: green always means good/normal, yellow always means caution/regular, and red always means alert/bad — regardless of which dimension you are displaying.
+</Tip>

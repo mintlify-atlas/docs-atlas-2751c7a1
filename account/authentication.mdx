@@ -1,0 +1,85 @@
+---
+title: "Authentication"
+description: "Create an account, log in, and recover your password in EduAirControl."
+keywords: ["sign up", "login", "forgot password", "Google", "Facebook", "authentication"]
+---
+
+EduAirControl supports email/password registration, Google OAuth, and Facebook OAuth. All account flows begin at the login screen.
+
+## Creating an account
+
+<Tabs>
+  <Tab title="Email and password">
+    <Steps>
+      <Step title="Go to the sign-up screen">
+        On the login screen, click **Sign Up**. You are taken to `/signup`.
+      </Step>
+      <Step title="Fill in your details">
+        Enter your full name, email address, and a password. Review the terms of service, then check the acceptance checkbox.
+      </Step>
+      <Step title="Submit the form">
+        Click **Sign Up** to create your account. On success, you are redirected to the main dashboard.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Google or Facebook">
+    <Steps>
+      <Step title="Choose a social provider">
+        On the login screen or the sign-up screen, click the **Google** button or the **Facebook** button below the divider.
+      </Step>
+      <Step title="Complete the OAuth flow">
+        **Google**: You are taken to a screen that lists your available Google accounts. Select the account you want to use. If the account you need is not listed, click **Use another account** at the bottom of the list.
+
+        **Facebook**: You are redirected to Facebook's login flow. Follow the on-screen prompts to authorize EduAirControl.
+      </Step>
+      <Step title="Return to EduAirControl">
+        After authorizing, you are redirected to the main dashboard automatically.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+---
+
+## Logging in
+
+1. Navigate to the login screen at `/`.
+2. Enter your **email address** and **password**.
+3. Click **Log In**.
+
+You are taken to the main dashboard on success. You can also log in with Google or Facebook using the social buttons on the login screen.
+
+---
+
+## Resetting a forgotten password
+
+<Steps>
+  <Step title="Open the forgot password screen">
+    On the login screen, click **Forgot password?**. You are taken to `/forgot-password`.
+  </Step>
+  <Step title="Enter your email address">
+    Type the email address associated with your account and click **Send code**.
+  </Step>
+  <Step title="Check your email for a verification code">
+    EduAirControl sends a numeric verification code to your inbox. Open the email and copy the code.
+  </Step>
+  <Step title="Enter the verification code">
+    You are taken to the code verification screen at `/verify-code`. Enter the code from your email and click **Verify**.
+  </Step>
+  <Step title="Set a new password">
+    You are taken to the change-password screen at `/change-password`. Enter your new password and confirm it, then click **Save**.
+  </Step>
+  <Step title="Log in with your new password">
+    After saving, you are redirected to the login screen. Enter your email and new password to access your account.
+  </Step>
+</Steps>
+
+<Note>
+  If you do not receive the verification code within a few minutes, check your spam or junk folder.
+</Note>
+
+---
+
+## Logging out
+
+To log out, navigate to your **Profile** page and click **Log out**. You are returned to the login screen. See [Profile](/account/profile) for details.

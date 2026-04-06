@@ -1,0 +1,186 @@
+---
+title: 'State management'
+description: 'How EduAirControl manages application state using React context, localStorage, and local component state.'
+keywords: ['state management', 'react context', 'localStorage', 'useState', 'EnvironmentsContext']
+---
+
+EduAirControl manages state at three levels: a central React context for shared environment data, `localStorage` for user preferences that must survive a page reload, and local component state for ephemeral UI concerns such as filter values and modal visibility. There is no external state library (no Redux, Zustand, Jotai, etc.).
+
+## EnvironmentsContext
+
+`EnvironmentsContext` is the single source of truth for all monitored environments. It is defined in `src/context/EnvironmentsContext.jsx` and mounted at the root in `main.jsx` so every screen and component in the tree can access it.
+
+### Full source
+
+```jsx src/context/EnvironmentsContext.jsx
+import { createContext, useContext, useState } from 'react'
+
+const EnvironmentsContext = createContext()
+
+const INITIAL_ENVIRONMENTS = [
+  { id: 1, nameKey: 'management.env1', statusKey: 'dashboard.statusWarning', temp: 20.4, humidity: 32, co2: 1010, noise: 62, qualityKey: 'dashboard.qualityRegular', capacity: 30, location: 'Room A', isFavorite: false },
+  { id: 2, nameKey: 'management.env2', statusKey: 'dashboard.statusAlert',   temp: 20.4, humidity: 32, co2: 1010, noise: 62, qualityKey: 'dashboard.qualityRegular', capacity: 25, location: 'Room B', isFavorite: false },
+  { id: 3, nameKey: 'management.env3', statusKey: 'dashboard.statusWarning', temp: 20.4, humidity: 32, co2: 1010, noise: 62, qualityKey: 'dashboard.qualityRegular', capacity: 20, location: 'Room C', isFavorite: false },
+]
+
+export function EnvironmentsProvider({ children }) {
+  const [environments, setEnvironments] = useState(INITIAL_ENVIRONMENTS)
+
+  const toggleFavorite = (id, isFav) => {
+    setEnvironments((prev) =>
+      prev.map((env) => env.id === id ? { ...env, isFavorite: isFav } : env)
+    )
+  }
+
+  const addEnvironment = (env) => {
+    setEnvironments((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        nameKey: null,
+        name: env.name,
+        capacity: env.capacity,
+        location: env.location,
+        isFavorite: false,
+        statusKey: 'dashboard.statusNormal',
+        temp: 22,
+        humidity: 49,
+        co2: 1176,
+        noise: 39,
+        qualityKey: 'dashboard.qualityGood'
+      }
+    ])
+  }
+
+  const editEnvironment = (id, data) => {
+    setEnvironments((prev) =>
+      prev.map((env) => env.id === id ? { ...env, ...data } : env)
+    )
+  }
+
+  const deleteEnvironment = (id) => {
+    setEnvironments((prev) => prev.filter((env) => env.id !== id))
+  }
+
+  return (
+    <EnvironmentsContext.Provider value={{ environments, toggleFavorite, addEnvironment, editEnvironment, deleteEnvironment }}>
+      {children}
+    </EnvironmentsContext.Provider>
+  )
+}
+
+export function useEnvironments() {
+  return useContext(EnvironmentsContext)
+}
+```
+
+### Context value
+
+The object exposed through `EnvironmentsContext.Provider` contains:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `environments` | `Environment[]` | The current list of all monitored environments |
+| `toggleFavorite` | `(id: number, isFav: boolean) => void` | Sets the `isFavorite` flag on one environment |
+| `addEnvironment` | `(env: { name, capacity, location }) => void` | Appends a new environment with default sensor readings |
+| `editEnvironment` | `(id: number, data: Partial<Environment>) => void` | Merges `data` into the environment that matches `id` |
+| `deleteEnvironment` | `(id: number) => void` | Removes the environment with the given `id` |
+
+### Environment shape
+
+Each object in the `environments` array has the following fields:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Unique identifier (seed environments use integers; new ones use `Date.now()`) |
+| `nameKey` | `string \| null` | i18n translation key for the name, or `null` for user-created environments |
+| `name` | `string \| undefined` | Plain-text name for user-created environments |
+| `statusKey` | `string` | i18n key for the environment status (`statusNormal`, `statusWarning`, `statusAlert`) |
+| `qualityKey` | `string` | i18n key for the air quality label (`qualityGood`, `qualityRegular`) |
+| `temp` | `number` | Temperature in °C |
+| `humidity` | `number` | Relative humidity in % |
+| `co2` | `number` | CO₂ concentration in ppm |
+| `noise` | `number` | Noise level in dB |
+| `capacity` | `number` | Room capacity (number of people) |
+| `location` | `string` | Human-readable room identifier |
+| `isFavorite` | `boolean` | Whether the user has favorited this environment |
+
+### Consuming the context
+
+Import and call `useEnvironments` inside any component that is a descendant of `EnvironmentsProvider`:
+
+```jsx
+import { useEnvironments } from '../context/EnvironmentsContext'
+
+function EnvironmentCard({ id }) {
+  const { environments, toggleFavorite } = useEnvironments()
+  const env = environments.find((e) => e.id === id)
+
+  return (
+    <button onClick={() => toggleFavorite(id, !env.isFavorite)}>
+      {env.isFavorite ? 'Unfavorite' : 'Favorite'}
+    </button>
+  )
+}
+```
+
+<Warning>
+  `useEnvironments` will return `undefined` if called outside of `EnvironmentsProvider`. Make sure the provider wraps the component tree in `main.jsx` before using this hook.
+</Warning>
+
+## localStorage persistence
+
+User preferences are written to `localStorage` so they survive a full page reload. The table below lists every key the application reads and writes.
+
+| Key | Value type | Description |
+|-----|-----------|-------------|
+| `darkMode` | `boolean` (JSON-serialised) | Whether dark mode is active. Read in `main.jsx` before first paint to avoid a flash of unstyled content. |
+| `theme` | `string` | Active colorblind-accessible theme class name (e.g., `theme-deuteranopia`). Applied to `document.body` on startup. |
+| `language` | `string` | Active i18next language code (`"en"` or `"es"`). Read by i18n configuration on init. |
+| `dateFormat` | `string` | Preferred date display format selected in Settings. |
+| `autoTimezone` | `boolean` (JSON-serialised) | Whether the timezone should be detected automatically from the browser. |
+| `manualTimezone` | `string` | IANA timezone string used when `autoTimezone` is `false`. |
+| `profile` | `object` (JSON-serialised) | User profile fields (display name, email, avatar, etc.) saved from the Profile screen. |
+| `settings` | `object` (JSON-serialised) | General application settings object saved from the Settings screen. |
+| `favorites` | `object[]` (JSON-serialised) | Array of full environment objects that the user has favorited, managed by `useFavorites`. Each object has `isFavorite: true`. |
+
+### Reading on startup
+
+`main.jsx` reads `theme` and `darkMode` synchronously before React renders to prevent a flash of the wrong theme:
+
+```jsx main.jsx
+const savedTheme = localStorage.getItem('theme') || ''
+const darkMode   = JSON.parse(localStorage.getItem('darkMode')) || false
+const classes    = [savedTheme, darkMode ? 'dark-mode' : ''].filter(Boolean).join(' ')
+if (classes) document.body.className = classes
+```
+
+All other keys are read lazily inside hooks or screen components when they are first mounted.
+
+## Local component state
+
+Screens own ephemeral UI state — things like which filter is active, whether a modal is open, or what the user has typed into a search field — using React's built-in `useState`. This state is intentionally not promoted to context because it is only meaningful within a single screen and should be discarded when the user navigates away.
+
+Typical patterns you will find in the app screens:
+
+```jsx
+// Filter state in AllEnvironmentsScreen
+const [searchQuery, setSearchQuery] = useState('')
+const [selectedStatus, setSelectedStatus] = useState(null)
+
+// Modal visibility in EnvironmentManagement
+const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+const [editingEnvironment, setEditingEnvironment] = useState(null)
+```
+
+<Tip>
+  If you find yourself passing the same `useState` value through more than two levels of props, consider whether it belongs in `EnvironmentsContext` or deserves its own custom hook in `src/hooks/`.
+</Tip>
+
+## Summary
+
+| Layer | Mechanism | What it stores |
+|-------|-----------|---------------|
+| Global shared state | `EnvironmentsContext` | Environment list and CRUD mutations |
+| Persistent preferences | `localStorage` | Theme, language, profile, settings, favorites, timezone |
+| Ephemeral UI state | `useState` in screen components | Filters, modal visibility, form input values |

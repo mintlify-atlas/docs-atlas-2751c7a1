@@ -1,0 +1,263 @@
+---
+title: 'Hooks'
+description: 'Custom React hooks for dark mode, favorites, and date formatting in EduAirControl.'
+keywords: ['hooks', 'useDarkMode', 'useFavorites', 'useDateFormat', 'formatDate', 'getDateFormat', 'saveDateFormat', 'localStorage', 'react']
+---
+
+EduAirControl provides three custom hooks and a set of date utility functions that encapsulate localStorage persistence, DOM side effects, and shared formatting logic. Import them directly from their respective files in `src/hooks/`.
+
+---
+
+## useDarkMode
+
+**Source:** `src/hooks/useDarkMode.js`
+
+### Signature
+
+```js
+useDarkMode(): [darkMode: boolean, setDarkMode: (val: boolean) => void]
+```
+
+### Description
+
+Manages the dark mode state for the application. On mount it reads the saved preference from `localStorage.darkMode` and applies the correct CSS classes to `document.body`. When you call `setDarkMode`, it persists the new value to localStorage and immediately re-applies the body classes so the UI updates without a page reload.
+
+The hook preserves any active colorblind accessibility theme. It reads `localStorage.theme` before applying classes and always combines the two settings — the accessibility class comes first, followed by `dark-mode` when dark mode is active.
+
+**When to use it:** Use this hook in any component that needs to read or toggle the current dark mode state — for example, a toggle switch in the Settings page.
+
+### localStorage keys
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `darkMode` | JSON boolean | Whether dark mode is currently active. |
+| `theme` | string | The active colorblind theme class name. Read-only by this hook. |
+
+### Return value
+
+<ResponseField name="darkMode" type="boolean" required>
+  `true` when dark mode is active, `false` otherwise. Initialized from `localStorage.darkMode`.
+</ResponseField>
+
+<ResponseField name="setDarkMode" type="(val: boolean) => void" required>
+  Call with `true` to enable dark mode or `false` to disable it. Updates state, persists the value to `localStorage.darkMode`, and re-applies CSS classes on `document.body`.
+</ResponseField>
+
+### Usage example
+
+```jsx
+import { useDarkMode } from '../hooks/useDarkMode'
+
+export function AppearanceSettings() {
+  const [darkMode, setDarkMode] = useDarkMode()
+
+  return (
+    <label>
+      Dark mode
+      <input
+        type="checkbox"
+        checked={darkMode}
+        onChange={(e) => setDarkMode(e.target.checked)}
+      />
+    </label>
+  )
+}
+```
+
+<Note>
+  `setDarkMode` sets `document.body.className` directly. If you apply additional classes to `document.body` from elsewhere in the app, they will be overwritten the next time `setDarkMode` is called.
+</Note>
+
+---
+
+## useFavorites
+
+**Source:** `src/hooks/useFavorites.js`
+
+### Signature
+
+```js
+useFavorites(initialEnvironments: Array): { environments: Array, toggleFavorite: (id, isFav) => void }
+```
+
+### Description
+
+Manages the favorite status of classroom environments. On initialization it merges the `initialEnvironments` array with the favorites previously saved in `localStorage.favorites`: any environment whose `id` appears in the saved list has `isFavorite` set to `true`.
+
+`toggleFavorite` updates a single environment's `isFavorite` flag in state and writes the filtered list of currently-favorited environments back to `localStorage.favorites`.
+
+**When to use it:** Use this hook in any component that renders a list of environments and needs to let users star or unstar them.
+
+### Parameters
+
+<ParamField path="initialEnvironments" type="Array" required>
+  The base list of environment objects to manage. Each object must have an `id` property so the hook can match it against stored favorites. All other properties are passed through unchanged.
+</ParamField>
+
+### localStorage key
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `favorites` | JSON array | The environments currently marked as favorites. Each element is a full environment object with `isFavorite: true`. |
+
+### Return value
+
+<ResponseField name="environments" type="Array" required>
+  The full environments array with an `isFavorite` boolean merged onto each item. This array is kept in React state and updates whenever `toggleFavorite` is called.
+</ResponseField>
+
+<ResponseField name="toggleFavorite" type="(id: any, isFav: boolean) => void" required>
+  Sets the `isFavorite` field of the environment with the matching `id` to `isFav`, then persists the updated favorites list to `localStorage.favorites`.
+</ResponseField>
+
+### Usage example
+
+```jsx
+import { useFavorites } from '../hooks/useFavorites'
+
+export function EnvironmentList({ rawEnvironments }) {
+  const { environments, toggleFavorite } = useFavorites(rawEnvironments)
+
+  return (
+    <ul>
+      {environments.map((env) => (
+        <li key={env.id}>
+          {env.name}
+          <button onClick={() => toggleFavorite(env.id, !env.isFavorite)}>
+            {env.isFavorite ? 'Unstar' : 'Star'}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+<Note>
+  `useFavorites` reads `localStorage.favorites` once at initialization. If `initialEnvironments` changes after mount (for example, after a data fetch), the hook does not re-merge favorites. Pass the final list as the argument or re-mount the component when the data is ready.
+</Note>
+
+---
+
+## useDateFormat
+
+**Source:** `src/hooks/useDateFormat.js`
+
+### Description
+
+`useDateFormat.js` exports three standalone utility functions rather than a single React hook. Together they give every component a consistent way to read, write, and apply the user's chosen date format.
+
+---
+
+### formatDate
+
+#### Signature
+
+```js
+formatDate(date: Date, formatStr?: string): string
+```
+
+#### Description
+
+Formats a `Date` object using a format string. Replaces the tokens `DD`, `MM`, and `YYYY` with zero-padded day, month, and four-digit year values respectively.
+
+If `formatStr` is omitted or falsy, the function falls back to `'DD/MM/YYYY'`.
+
+#### Parameters
+
+<ParamField path="date" type="Date" required>
+  The date to format.
+</ParamField>
+
+<ParamField path="formatStr" type="string">
+  A format string containing the tokens `DD`, `MM`, and/or `YYYY`. Defaults to `'DD/MM/YYYY'` when not provided.
+</ParamField>
+
+#### Return value
+
+<ResponseField name="formatted" type="string" required>
+  The formatted date string with tokens replaced by their numeric values. For example, `formatDate(new Date('2024-03-15'), 'MM/DD/YYYY')` returns `'03/15/2024'`.
+</ResponseField>
+
+---
+
+### getDateFormat
+
+#### Signature
+
+```js
+getDateFormat(): string
+```
+
+#### Description
+
+Reads the user's preferred date format from `localStorage.dateFormat`. Returns `'DD/MM/YYYY'` as a fallback when no format has been saved.
+
+#### localStorage key
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `dateFormat` | string | The user's chosen date format string, e.g. `'MM/DD/YYYY'`. |
+
+#### Return value
+
+<ResponseField name="format" type="string" required>
+  The saved date format string, or `'DD/MM/YYYY'` if none has been set.
+</ResponseField>
+
+---
+
+### saveDateFormat
+
+#### Signature
+
+```js
+saveDateFormat(fmt: string): void
+```
+
+#### Description
+
+Persists a new date format string to `localStorage.dateFormat` and dispatches a `dateFormatChanged` custom event on `window` so that any listening component can update immediately without requiring a page reload.
+
+#### Parameters
+
+<ParamField path="fmt" type="string" required>
+  The format string to save, e.g. `'YYYY-MM-DD'`. Use the tokens `DD`, `MM`, and `YYYY` to represent day, month, and year respectively.
+</ParamField>
+
+---
+
+### Usage example
+
+```jsx
+import { formatDate, getDateFormat, saveDateFormat } from '../hooks/useDateFormat'
+import { useState, useEffect } from 'react'
+
+export function DateDisplay({ date }) {
+  const [fmt, setFmt] = useState(getDateFormat)
+
+  // React to format changes triggered from anywhere in the app
+  useEffect(() => {
+    const handler = (e) => setFmt(e.detail)
+    window.addEventListener('dateFormatChanged', handler)
+    return () => window.removeEventListener('dateFormatChanged', handler)
+  }, [])
+
+  return <span>{formatDate(date, fmt)}</span>
+}
+
+// Save a new format from a settings component
+export function DateFormatPicker() {
+  return (
+    <select onChange={(e) => saveDateFormat(e.target.value)} defaultValue={getDateFormat()}>
+      <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+      <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+      <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+    </select>
+  )
+}
+```
+
+<Tip>
+  Because `saveDateFormat` dispatches a `dateFormatChanged` window event, you can update the format from one component (such as a settings panel) and have unrelated components re-render with the new format without lifting state or using a global store.
+</Tip>

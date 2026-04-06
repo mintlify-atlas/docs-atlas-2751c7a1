@@ -1,0 +1,57 @@
+---
+title: "All environments"
+description: "View and filter every monitored environment with multi-field search across name, CO₂, noise, and temperature."
+keywords: ["all environments", "filter", "search", "CO₂", "noise", "temperature", "status summary"]
+---
+
+The All Environments screen (`/all-environments`) provides a complete list of every environment in your institution. Unlike the dashboard, which focuses on real-time status cards, this screen is optimized for searching and comparing environments across multiple dimensions.
+
+## Environment summary cards
+
+Each entry in the list is a summary card showing:
+
+- **Name** — the environment's display name
+- **Status** — Normal, Warning, or Alert
+- **CO₂** — current reading in ppm
+- **Noise** — current reading in dB
+- **Temperature** — current reading in °C
+- **Humidity** — current reading in %
+
+## Filtering environments
+
+A filter panel at the top of the screen lets you narrow the list using four independent fields:
+
+| Field | Filters by |
+|-------|-----------|
+| **Name** | Environment display name (case-insensitive partial match) |
+| **CO₂ (ppm)** | CO₂ reading |
+| **Noise (dB)** | Noise reading |
+| **Temperature** | Temperature reading |
+
+All four filters are applied simultaneously — only environments that match every active field are shown.
+
+### Name autocomplete
+
+The name field provides autocomplete suggestions drawn from the full list of environment names. As you type, matching names appear as suggestions you can select to fill the field instantly.
+
+## Status summary
+
+Below the environment list, three badges display a count of environments in the current filtered results:
+
+- **Normal** — number of filtered environments with Normal status
+- **Warning** — number of filtered environments with Warning status
+- **Alert** — number of filtered environments with Alert status
+
+The counts update in real time as you adjust your filters.
+
+<Info>
+  The status summary reflects only the environments currently visible after filtering — not all environments in the system.
+</Info>
+
+## Empty state
+
+If your active filters return no matches, the list is replaced with an empty state prompt. You can click **Clear filters** to reset all fields and return to the full environment list.
+
+<Note>
+  Navigate back to the dashboard at any time using the back button at the top of the screen.
+</Note>

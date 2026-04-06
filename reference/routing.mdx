@@ -1,0 +1,145 @@
+---
+title: 'Routing'
+description: 'All React Router routes defined in App.jsx for EduAirControl.'
+keywords: ['routing', 'react router', 'routes', 'navigation', 'screens']
+---
+
+EduAirControl uses [React Router DOM v7](https://reactrouter.com/) in `BrowserRouter` mode. The router is mounted in `main.jsx` and all routes are declared in a single flat `<Routes>` tree inside `App.jsx`.
+
+## Entry point
+
+`main.jsx` wraps the entire component tree before routes are evaluated:
+
+```jsx main.jsx
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App'
+import './index.css'
+import './i18n/i18n.js'
+import { EnvironmentsProvider } from './context/EnvironmentsContext'
+
+// Restore colorblind theme + dark mode before first paint
+const savedTheme = localStorage.getItem('theme') || ''
+const darkMode   = JSON.parse(localStorage.getItem('darkMode')) || false
+const classes    = [savedTheme, darkMode ? 'dark-mode' : ''].filter(Boolean).join(' ')
+if (classes) document.body.className = classes
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <EnvironmentsProvider>
+        <App />
+      </EnvironmentsProvider>
+    </BrowserRouter>
+  </React.StrictMode>
+)
+```
+
+The provider order matters: `BrowserRouter` must be the outermost wrapper so that `EnvironmentsProvider` and all screens can call `useNavigate` and other router hooks freely.
+
+## Route definitions
+
+The complete `App.jsx` source:
+
+```jsx App.jsx
+import { Routes, Route } from 'react-router-dom'
+import LoginScreen from './screens/auth/LoginScreen'
+import SignUpScreen from './screens/auth/SignUpScreen'
+import ForgotPasswordScreen from './screens/auth/ForgotPasswordScreen'
+import VerifyCodeScreen from './screens/auth/VerifyCodeScreen'
+import ChangePasswordScreen from './screens/auth/ChangePasswordScreen'
+import TermsScreen from './screens/auth/TermsScreen'
+import GoogleSignUpScreen from './screens/auth/GoogleSignUpScreen'
+import FacebookSignUpScreen from './screens/auth/FacebookSignUpScreen'
+import DashboardScreen from './screens/app/DashboardScreen'
+import AllEnvironmentsScreen from './screens/app/AllEnvironmentsScreen'
+import ProfileScreen from './screens/app/ProfileScreen'
+import SettingsScreen from './screens/app/SettingsScreen'
+import FavoritesScreen from './screens/app/FavoritesScreen'
+import EnvironmentManagement from "./screens/app/EnvironmentManagement";
+
+function App() {
+  return (
+    <Routes>
+      {/* Auth */}
+      <Route path="/"                element={<LoginScreen />} />
+      <Route path="/signup"          element={<SignUpScreen />} />
+      <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
+      <Route path="/verify-code"     element={<VerifyCodeScreen />} />
+      <Route path="/change-password" element={<ChangePasswordScreen />} />
+      <Route path="/terms"           element={<TermsScreen />} />
+      <Route path="/google-signup"    element={<GoogleSignUpScreen />} />
+      <Route path="/facebook-signup"  element={<FacebookSignUpScreen />} />
+
+      {/* App */}
+      <Route path="/dashboard"        element={<DashboardScreen />} />
+      <Route path="/all-environments" element={<AllEnvironmentsScreen />} />
+      <Route path="/profile"          element={<ProfileScreen />} />
+      <Route path="/settings"         element={<SettingsScreen />} />
+      <Route path="/favorites"        element={<FavoritesScreen />} />
+      <Route path="/management" element={<EnvironmentManagement />} />
+    </Routes>
+  )
+}
+
+export default App
+```
+
+<Note>
+  There is no route guard or `<PrivateRoute>` wrapper in the current implementation. Protecting app routes from unauthenticated access is left to a future iteration.
+</Note>
+
+## Auth routes
+
+These routes are rendered without the `DashboardLayout` shell (no navbar, no sidebar). They are all wrapped in `AuthLayout`.
+
+| Route | Screen component | Description |
+|-------|-----------------|-------------|
+| `/` | `LoginScreen` | Sign in with email and password |
+| `/signup` | `SignUpScreen` | Create a new account |
+| `/forgot-password` | `ForgotPasswordScreen` | Request a password-reset code |
+| `/verify-code` | `VerifyCodeScreen` | Enter the verification code sent by email |
+| `/change-password` | `ChangePasswordScreen` | Set a new password after code verification |
+| `/terms` | `TermsScreen` | Terms and conditions |
+| `/google-signup` | `GoogleSignUpScreen` | Complete registration after Google OAuth |
+| `/facebook-signup` | `FacebookSignUpScreen` | Complete registration after Facebook OAuth |
+
+## App routes
+
+These routes are rendered inside `DashboardLayout`, which provides the `Navbar` and the authenticated page shell.
+
+| Route | Screen component | Description |
+|-------|-----------------|-------------|
+| `/dashboard` | `DashboardScreen` | Main dashboard with real-time environment summaries |
+| `/all-environments` | `AllEnvironmentsScreen` | Paginated list of all monitored environments |
+| `/profile` | `ProfileScreen` | View and edit the current user's profile |
+| `/settings` | `SettingsScreen` | App-wide settings: language, appearance, timezone |
+| `/favorites` | `FavoritesScreen` | Environments the user has marked as favorites |
+| `/management` | `EnvironmentManagement` | CRUD interface for adding, editing, and deleting environments |
+
+## Navigation between routes
+
+Use React Router's `useNavigate` hook to navigate programmatically inside any component:
+
+```jsx
+import { useNavigate } from 'react-router-dom'
+
+function LoginScreen() {
+  const navigate = useNavigate()
+
+  const handleSuccess = () => {
+    navigate('/dashboard')
+  }
+
+  // ...
+}
+```
+
+Use the `<Link>` component for declarative navigation in JSX:
+
+```jsx
+import { Link } from 'react-router-dom'
+
+<Link to="/forgot-password">Forgot password?</Link>
+```

@@ -1,0 +1,198 @@
+---
+title: 'Project structure'
+description: 'A guide to the Front-End source directory layout for EduAirControl.'
+keywords: ['project structure', 'directory layout', 'source tree', 'frontend']
+---
+
+The EduAirControl frontend lives inside `Front-End/src/`. Every subfolder has a single, well-defined responsibility. The tree below reflects the actual repository layout.
+
+```text
+Front-End/
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
+│
+└── src/
+    ├── assets/                          # Static images and icons
+    │   ├── EduAirControlLogo.png
+    │   ├── facebook-icon.png
+    │   ├── google-icon.png
+    │   ├── hero.png
+    │   └── react.svg
+    │
+    ├── constants/
+    │   └── environments.js              # STATUS, QUALITY, color maps, IDEAL_RANGES
+    │
+    ├── context/
+    │   └── EnvironmentsContext.jsx      # Central React context for environment data
+    │
+    ├── hooks/
+    │   ├── useDarkMode.js               # Dark mode toggle + localStorage persistence
+    │   ├── useFavorites.js              # Favorites management + localStorage persistence
+    │   └── useDateFormat.js             # Date formatting utilities + localStorage persistence
+    │
+    ├── i18n/
+    │   ├── en.json                      # English translations
+    │   ├── es.json                      # Spanish translations
+    │   └── i18n.js                      # i18next configuration
+    │
+    ├── components/
+    │   ├── ui/                          # Generic reusable primitives
+    │   │   ├── index.js
+    │   │   ├── BackButton.jsx
+    │   │   ├── Button.jsx
+    │   │   ├── Checkbox.jsx
+    │   │   ├── Divider.jsx
+    │   │   ├── EditModal.jsx
+    │   │   └── Input.jsx
+    │   │
+    │   ├── environment/                 # Domain components for environments
+    │   │   ├── index.js
+    │   │   ├── EnvironmentCard.jsx
+    │   │   ├── EnvironmentFilters.jsx
+    │   │   ├── EnvironmentSummaryCard.jsx
+    │   │   └── FilterBar.jsx
+    │   │
+    │   ├── forms/                       # Auth forms and social login
+    │   │   ├── ChangePasswordForm.jsx
+    │   │   ├── ForgotPasswordForm.jsx
+    │   │   ├── LoginForm.jsx
+    │   │   ├── SignUpForm.jsx
+    │   │   ├── SocialLogin.jsx
+    │   │   └── VerifyCodeForm.jsx
+    │   │
+    │   └── layout/                      # Page-level structural components
+    │       ├── AuthLayout.jsx
+    │       ├── DashboardLayout.jsx
+    │       ├── Navbar.jsx
+    │       └── NavbarInfo.jsx
+    │
+    ├── screens/
+    │   ├── auth/                        # Authentication flow screens
+    │   │   ├── ChangePasswordScreen.jsx
+    │   │   ├── ForgotPasswordScreen.jsx
+    │   │   ├── GoogleSignUpScreen.jsx
+    │   │   ├── FacebookSignUpScreen.jsx
+    │   │   ├── LoginScreen.jsx
+    │   │   ├── SignUpScreen.jsx
+    │   │   ├── TermsScreen.jsx
+    │   │   └── VerifyCodeScreen.jsx
+    │   │
+    │   └── app/                         # Main application screens
+    │       ├── AllEnvironmentsScreen.jsx
+    │       ├── DashboardScreen.jsx
+    │       ├── EnvironmentManagement.jsx
+    │       ├── FavoritesScreen.jsx
+    │       ├── ProfileScreen.jsx
+    │       └── SettingsScreen.jsx
+    │
+    ├── styles/
+    │   ├── auth/                        # Styles for auth screens
+    │   ├── app/                         # Styles for app screens
+    │   ├── layout/                      # Styles for layout components
+    │   └── components/                  # Styles for shared components
+    │
+    ├── App.jsx                          # Route definitions
+    ├── index.css                        # Global base styles
+    └── main.jsx                         # App entry point
+```
+
+## Directory reference
+
+<AccordionGroup>
+  <Accordion title="assets/" icon="image">
+    Contains all static image files imported directly by React components. Includes the product logo (`EduAirControlLogo.png`), the hero illustration used on auth screens, and the third-party social login icons for Google and Facebook.
+
+    You should not store CSS background images here — place those in `styles/` and reference them with relative CSS paths instead.
+  </Accordion>
+
+  <Accordion title="constants/" icon="brackets-curly">
+    Exports shared lookup values used across multiple components and screens. The single file `environments.js` defines:
+
+    - `STATUS` — environment status codes (e.g., `normal`, `warning`, `alert`)
+    - `QUALITY` — air quality labels (e.g., `good`, `regular`, `bad`)
+    - `IDEAL_RANGES` — threshold objects for temperature, humidity, CO₂, and noise
+    - Color maps that translate status/quality codes into CSS color tokens
+
+    Centralising these values here prevents magic strings from spreading throughout the codebase.
+  </Accordion>
+
+  <Accordion title="context/" icon="share-nodes">
+    Holds the single React context used for global state: `EnvironmentsContext.jsx`. It exports both the `EnvironmentsProvider` component and the `useEnvironments` hook.
+
+    The context manages the full list of monitored environments in memory and exposes mutations (`toggleFavorite`, `addEnvironment`, `editEnvironment`, `deleteEnvironment`). See [State management](/reference/state-management) for a detailed breakdown.
+  </Accordion>
+
+  <Accordion title="hooks/" icon="plug">
+    Custom React hooks that encapsulate reusable stateful logic:
+
+    | Hook / Utility | Purpose |
+    |----------------|---------|
+    | `useDarkMode` | Reads and writes `darkMode` in `localStorage`; applies the `dark-mode` CSS class to `document.body`. Returns `[darkMode, setDarkMode]`. |
+    | `useFavorites` | Reads and writes `favorites` in `localStorage`; used to persist favorited environments across sessions. Returns `{ environments, toggleFavorite }`. |
+    | `useDateFormat` | Exports `formatDate`, `getDateFormat`, and `saveDateFormat` utilities for reading, applying, and persisting the user's preferred date format. |
+  </Accordion>
+
+  <Accordion title="i18n/" icon="language">
+    Manages the internationalisation layer powered by [i18next](https://www.i18next.com/) and [react-i18next](https://react.i18next.com/).
+
+    | File | Purpose |
+    |------|---------|
+    | `i18n.js` | Initialises i18next, sets the default language, and wires up the translation resources |
+    | `en.json` | English translation strings |
+    | `es.json` | Spanish translation strings |
+
+    The active language is read from `localStorage` on startup and can be changed at runtime from the Settings screen. When you add a new string, add it to both `en.json` and `es.json` before using the `t()` function in a component.
+  </Accordion>
+
+  <Accordion title="components/" icon="puzzle-piece">
+    All reusable UI pieces that are not full pages. The folder is split into four subfolders to separate concerns:
+
+    **`ui/`** — Primitive, domain-agnostic building blocks. Each component is exported individually and re-exported from `index.js` as a barrel. Use these anywhere in the app.
+
+    | Component | Purpose |
+    |-----------|---------|
+    | `BackButton` | Circular back-navigation button |
+    | `Button` | Generic button with variant support |
+    | `Checkbox` | Checkbox with an accessible label |
+    | `Divider` | Horizontal rule with optional centred text (e.g., "OR") |
+    | `EditModal` | Modal dialog for inline field editing |
+    | `Input` | Labelled text input |
+
+    **`environment/`** — Components that operate on the environment data model. Re-exported from `index.js`.
+
+    | Component | Purpose |
+    |-----------|---------|
+    | `EnvironmentCard` | Detailed card showing all sensor readings for one environment |
+    | `EnvironmentFilters` | Filter inputs (name, CO₂, dB, temperature) |
+    | `EnvironmentSummaryCard` | Compact summary card used in the dashboard |
+    | `FilterBar` | Wrapper bar that hosts the active filter controls |
+
+    **`forms/`** — All auth-related form components, each owning its own field-level validation logic.
+
+    **`layout/`** — Page skeleton components: `AuthLayout` wraps auth screens, `DashboardLayout` wraps app screens, and `Navbar` renders the lateral navigation bar.
+  </Accordion>
+
+  <Accordion title="screens/" icon="display">
+    Page-level components that map 1-to-1 to React Router routes. Screens compose components from `components/` but own no reusable UI — if a piece of UI appears in more than one screen, extract it into `components/`.
+
+    **`auth/`** — All screens in the unauthenticated flow (login, registration, password recovery, terms, social sign-up).
+
+    **`app/`** — All screens behind the authenticated shell: dashboard, environment list, favorites, profile, settings, and the CRUD management screen.
+
+    For the full route-to-screen mapping, see [Routing](/reference/routing).
+  </Accordion>
+
+  <Accordion title="styles/" icon="paintbrush">
+    CSS files for every component and screen, organised to mirror the `components/` and `screens/` hierarchy:
+
+    | Subfolder | Mirrors |
+    |-----------|---------|
+    | `auth/` | `screens/auth/` |
+    | `app/` | `screens/app/` |
+    | `layout/` | `components/layout/` |
+    | `components/` | `components/environment/`, `components/ui/`, `components/forms/` |
+
+    Each CSS file imports the global design tokens defined in `index.css`. There is no CSS-in-JS; all styles are plain CSS3.
+  </Accordion>
+</AccordionGroup>

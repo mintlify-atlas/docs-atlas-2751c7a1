@@ -1,0 +1,263 @@
+---
+title: 'Environment components'
+description: 'Domain components for displaying and filtering air quality environments in EduAirControl.'
+keywords: ['components', 'environment', 'card', 'filter', 'air quality', 'co2', 'dashboard']
+---
+
+Environment components live under `src/components/environment/`. They consume environment data objects and i18n translation keys defined in `src/constants/environments.js`.
+
+---
+
+## EnvironmentCard
+
+A detailed card showing all real-time metrics for a single environment. Rendered in the dashboard grid view. Includes a favorite toggle button that calls back to the parent when its state changes.
+
+The card displays:
+
+- Environment name and status badge (color-coded via `STATUS_COLORS`)
+- Temperature, humidity, CO₂, and noise readings alongside ideal ranges from `IDEAL_RANGES`
+- An overall air quality label at the footer
+- A heart icon button to mark or unmark the environment as a favorite
+
+### Props
+
+<ParamField path="environment" type="object" required>
+  The environment data object. Expected shape:
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `id` | string \| number | Unique environment identifier |
+  | `name` | string | Display name (used when `nameKey` is absent) |
+  | `nameKey` | string | i18n translation key for the environment name |
+  | `statusKey` | string | i18n key for the status label, also used to look up the status color |
+  | `qualityKey` | string | i18n key for the air quality label |
+  | `temp` | number | Temperature in °C |
+  | `humidity` | number | Relative humidity percentage |
+  | `co2` | number | CO₂ concentration in ppm |
+  | `noise` | number | Noise level in dB |
+  | `isFavorite` | boolean | Initial favorite state |
+</ParamField>
+
+<ParamField path="onToggleFavorite" type="function">
+  Optional callback invoked when the user clicks the favorite button. Called with `(id, newIsFavorite)`. If omitted, the favorite state is still tracked internally but changes are not propagated.
+</ParamField>
+
+### Usage
+
+```jsx
+import EnvironmentCard from '../components/environment/EnvironmentCard'
+
+const classroom = {
+  id: 'room-101',
+  name: 'Classroom 101',
+  statusKey: 'dashboard.statusNormal',
+  qualityKey: 'dashboard.qualityGood',
+  temp: 22,
+  humidity: 45,
+  co2: 620,
+  noise: 38,
+  isFavorite: false,
+}
+
+function Dashboard() {
+  const handleToggleFavorite = (id, isFavorite) => {
+    console.log(`Environment ${id} favorite: ${isFavorite}`)
+  }
+
+  return (
+    <EnvironmentCard
+      environment={classroom}
+      onToggleFavorite={handleToggleFavorite}
+    />
+  )
+}
+```
+
+---
+
+## EnvironmentSummaryCard
+
+A compact card used in the all-environments list view. Shows only the headline metrics (CO₂, noise in dB, temperature, humidity) alongside the status and air quality labels. Does not include a favorite toggle.
+
+### Props
+
+<ParamField path="name" type="string">
+  Plain text display name for the environment. Used when `nameKey` is not provided.
+</ParamField>
+
+<ParamField path="nameKey" type="string">
+  i18n translation key for the environment name. Takes precedence over `name` when present.
+</ParamField>
+
+<ParamField path="statusKey" type="string" required>
+  i18n key for the status label. Also used to look up the status text color from `STATUS_COLORS`.
+</ParamField>
+
+<ParamField path="qualityKey" type="string" required>
+  i18n key for the air quality label. Also used to look up the color from `QUALITY_COLORS`.
+</ParamField>
+
+<ParamField path="co2" type="number | string" required>
+  CO₂ reading to display (ppm).
+</ParamField>
+
+<ParamField path="db" type="number | string" required>
+  Noise level reading to display (dB).
+</ParamField>
+
+<ParamField path="temp" type="number | string" required>
+  Temperature reading to display (°C).
+</ParamField>
+
+<ParamField path="humidity" type="number | string" required>
+  Humidity reading to display (%).
+</ParamField>
+
+### Usage
+
+```jsx
+import EnvironmentSummaryCard from '../components/environment/EnvironmentSummaryCard'
+
+function AllEnvironments({ environments }) {
+  return (
+    <ul>
+      {environments.map((env) => (
+        <li key={env.id}>
+          <EnvironmentSummaryCard
+            name={env.name}
+            statusKey={env.statusKey}
+            qualityKey={env.qualityKey}
+            co2={env.co2}
+            db={env.noise}
+            temp={env.temp}
+            humidity={env.humidity}
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+```
+
+---
+
+## EnvironmentFilters
+
+A multi-field filter bar used above the all-environments list. Provides:
+
+- A **name** field with autocomplete suggestions (floating label, dropdown)
+- Three simple floating-label fields for **CO₂**, **dB**, and **Temp**
+
+The component is fully controlled: it reads current filter values from a `filters` object and writes changes back via `setFilters`.
+
+### Props
+
+<ParamField path="filters" type="object" required>
+  Controlled filter state object. Expected shape:
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | string | Current value of the environment name filter |
+  | `co2` | string | Current value of the CO₂ filter |
+  | `db` | string | Current value of the noise (dB) filter |
+  | `temp` | string | Current value of the temperature filter |
+</ParamField>
+
+<ParamField path="setFilters" type="function" required>
+  Setter that receives the updated filters object when any field changes. Typically the state setter from `useState`.
+</ParamField>
+
+<ParamField path="suggestions" type="string[]" default="[]">
+  Array of environment name strings used to populate the autocomplete dropdown for the name field. Only suggestions that partially match the current input are shown.
+</ParamField>
+
+### Usage
+
+```jsx
+import { useState } from 'react'
+import EnvironmentFilters from '../components/environment/EnvironmentFilters'
+
+function AllEnvironmentsPage({ environments }) {
+  const [filters, setFilters] = useState({ name: '', co2: '', db: '', temp: '' })
+
+  const names = environments.map((e) => e.name)
+
+  const filtered = environments.filter((e) =>
+    e.name.toLowerCase().includes(filters.name.toLowerCase())
+  )
+
+  return (
+    <>
+      <EnvironmentFilters
+        filters={filters}
+        setFilters={setFilters}
+        suggestions={names}
+      />
+      {/* render filtered list */}
+    </>
+  )
+}
+```
+
+---
+
+## FilterBar
+
+A row of status filter buttons rendered at the top of the dashboard. The four buttons are:
+
+| ID | Label | Behavior |
+|---|---|---|
+| `all` | All environments | Navigates to `/all-environments` |
+| `normal` | Normal | Sets `activeFilter` to `"normal"` and shows count |
+| `warning` | Warnings | Sets `activeFilter` to `"warning"` and shows count |
+| `alert` | Alerts | Sets `activeFilter` to `"alert"` and shows count |
+
+The active button is highlighted with its associated accent color.
+
+### Props
+
+<ParamField path="activeFilter" type="string" required>
+  The currently active filter ID. One of `"all"`, `"normal"`, `"warning"`, or `"alert"`.
+</ParamField>
+
+<ParamField path="setActiveFilter" type="function" required>
+  Setter called with the new filter ID when the user clicks `"normal"`, `"warning"`, or `"alert"`. Not called when the user clicks `"all"` — that triggers navigation instead.
+</ParamField>
+
+<ParamField path="counts" type="object" required>
+  Object containing the environment count for each status category. Expected shape:
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `normal` | number | Count of environments with normal status |
+  | `warning` | number | Count of environments with warning status |
+  | `alert` | number | Count of environments with alert status |
+</ParamField>
+
+### Usage
+
+```jsx
+import { useState } from 'react'
+import FilterBar from '../components/environment/FilterBar'
+
+function Dashboard({ environments }) {
+  const [activeFilter, setActiveFilter] = useState('all')
+
+  const counts = {
+    normal:  environments.filter((e) => e.statusKey === 'dashboard.statusNormal').length,
+    warning: environments.filter((e) => e.statusKey === 'dashboard.statusWarning').length,
+    alert:   environments.filter((e) => e.statusKey === 'dashboard.statusAlert').length,
+  }
+
+  return (
+    <>
+      <FilterBar
+        activeFilter={activeFilter}
+        setActiveFilter={setActiveFilter}
+        counts={counts}
+      />
+      {/* render filtered environments */}
+    </>
+  )
+}
+```

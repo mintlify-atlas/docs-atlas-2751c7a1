@@ -1,0 +1,47 @@
+---
+title: "Favorites"
+description: "Pin your most important environments for quick access with the Favorites screen."
+keywords: ["favorites", "pin", "bookmark", "heart", "environment", "localStorage"]
+---
+
+The Favorites screen (`/favorites`) shows only the environments you have marked as favorites, giving you a focused view of the spaces you monitor most closely.
+
+## Marking an environment as a favorite
+
+You mark and unmark favorites directly from the [dashboard](/features/dashboard). Every environment card on the dashboard has a heart icon in its top-right corner.
+
+- **Outlined heart** — the environment is not currently favorited. Click to add it to your favorites.
+- **Filled heart** — the environment is currently favorited. Click to remove it from your favorites.
+
+The change takes effect immediately — the Favorites screen updates to reflect the new state the next time you visit it.
+
+<Tip>
+  Favorites are a good fit for high-risk environments that require frequent monitoring, such as chemistry labs, server rooms, or spaces with a history of CO₂ spikes.
+</Tip>
+
+## Viewing your favorites
+
+Navigate to `/favorites` to see all your favorited environments. Each entry displays:
+
+- **Name** and current **status** (color-coded Normal, Warning, or Alert)
+- **Temperature** in °C
+- **Humidity** in %
+- **CO₂** in ppm
+- **Noise** in dB
+- **Overall air quality** label (Good, Regular, or Bad)
+
+## Removing a favorite from the Favorites screen
+
+On the Favorites screen, each card also shows a filled heart icon. Clicking it removes the environment from your favorites without navigating away from the screen.
+
+## Persistence
+
+Favorites are stored in your browser's `localStorage`. They persist across page reloads and browser restarts on the same device and browser profile.
+
+<Note>
+  Favorites are tied to the browser you use. If you log in from a different browser or device, your favorites list will be empty until you re-add them.
+</Note>
+
+## Empty state
+
+If you have not favorited any environments yet, the Favorites screen shows an empty state with a prompt to return to the dashboard and add favorites using the heart icon on environment cards.

@@ -1,0 +1,122 @@
+---
+title: 'Layout components'
+description: 'Structural layout wrappers and the navigation sidebar for EduAirControl.'
+keywords: ['layout', 'navbar', 'sidebar', 'auth', 'dashboard', 'navigation']
+---
+
+Layout components live under `src/components/layout/`. They wrap entire screens and provide consistent structure — either the centered auth card or the full dashboard shell with the sidebar navigation.
+
+---
+
+## AuthLayout
+
+A full-page wrapper for authentication screens (login, registration, password reset). It centers an `auth-card` container in the middle of the viewport so all auth screens share a consistent visual structure without repeating the layout markup.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  The auth form content to render inside the centered card.
+</ParamField>
+
+### Usage
+
+```jsx
+import AuthLayout from '../components/layout/AuthLayout'
+import { Input, Button, Checkbox, Divider } from '../components/ui'
+
+function LoginPage() {
+  return (
+    <AuthLayout>
+      <h1>Sign in</h1>
+      <Input label="Email" type="email" />
+      <Input label="Password" type="password" />
+      <Checkbox label="Remember me" checked={false} onChange={() => {}} />
+      <Button text="Sign in" type="submit" className="btn-primary" />
+      <Divider text="or" />
+      <Button text="Continue with Google" className="btn-google" />
+    </AuthLayout>
+  )
+}
+```
+
+---
+
+## DashboardLayout
+
+The main application shell used by every authenticated screen. It renders the `Navbar` sidebar on the left and a `<main>` content area on the right. Wrap any page that should appear inside the authenticated app with this component.
+
+### Props
+
+<ParamField path="children" type="ReactNode" required>
+  The page content to render in the main content area, alongside the sidebar.
+</ParamField>
+
+### Usage
+
+```jsx
+import DashboardLayout from '../components/layout/DashboardLayout'
+import FilterBar from '../components/environment/FilterBar'
+import EnvironmentCard from '../components/environment/EnvironmentCard'
+
+function DashboardPage() {
+  return (
+    <DashboardLayout>
+      <FilterBar
+        activeFilter="all"
+        setActiveFilter={() => {}}
+        counts={{ normal: 4, warning: 2, alert: 1 }}
+      />
+      <EnvironmentCard environment={/* ... */} />
+    </DashboardLayout>
+  )
+}
+```
+
+<Note>
+  `DashboardLayout` renders `Navbar` internally. Do not nest a second `Navbar` inside the children you pass to this component.
+</Note>
+
+---
+
+## Navbar
+
+The main navigation sidebar rendered by `DashboardLayout`. It accepts no props — all navigation state is derived from `react-router-dom`'s `useLocation` hook.
+
+The sidebar contains the following navigation items:
+
+| Item | Route | Icon |
+|---|---|---|
+| Environments (dashboard) | `/dashboard` | Room icon |
+| All environments | `/all-environments` | Stats chart icon |
+| Favorites | `/favorites` | Heart icon |
+| Management | `/management` | User icon |
+| Profile / Settings | `/profile`, `/settings` | User icon with dropdown |
+
+The **Profile** item expands a dropdown with links to **Profile**, **Settings**, and a **Logout** action that navigates back to `/`.
+
+The active route is highlighted automatically. The logo ("EduAirControl") is clickable and navigates to `/dashboard`.
+
+### Props
+
+`Navbar` takes no props.
+
+### Usage
+
+`Navbar` is rendered automatically by `DashboardLayout`. You should not need to render it directly. If you need it standalone (e.g. for testing or a custom layout), import it directly:
+
+```jsx
+import Navbar from '../components/layout/Navbar'
+
+function CustomLayout({ children }) {
+  return (
+    <div className="custom-layout">
+      <Navbar />
+      <main>{children}</main>
+    </div>
+  )
+}
+```
+
+<Warning>
+  `Navbar` uses `useNavigate` and `useLocation` from `react-router-dom`. It must be rendered inside a `<BrowserRouter>` (or equivalent router) context, otherwise it will throw.
+</Warning>

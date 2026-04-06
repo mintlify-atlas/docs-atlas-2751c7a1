@@ -1,0 +1,104 @@
+{
+  "projectType": "saas",
+  "projectName": "EduAirControl",
+  "projectDescription": "A web platform for real-time monitoring and control of air quality conditions (temperature, humidity, CO₂, and noise) in educational environments.",
+  "theme": "almond",
+  "primaryColor": "#5de6c8",
+  "lightColor": "#e8faf5",
+  "darkColor": "#3ab8a0",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/dashboard",
+              "features/environments",
+              "features/favorites",
+              "features/environment-management"
+            ]
+          },
+          {
+            "group": "User Account",
+            "pages": [
+              "account/authentication",
+              "account/profile",
+              "account/settings"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/dark-mode",
+              "customization/accessibility-themes",
+              "customization/internationalization"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Reference",
+        "groups": [
+          {
+            "group": "Architecture",
+            "pages": [
+              "reference/project-structure",
+              "reference/routing",
+              "reference/state-management"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "reference/components/ui-components",
+              "reference/components/environment-components",
+              "reference/components/layout-components"
+            ]
+          },
+          {
+            "group": "Hooks & Constants",
+            "pages": [
+              "reference/hooks",
+              "reference/constants"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time air quality monitoring (temperature, humidity, CO₂, noise) per educational environment",
+    "Status alerts with Normal / Warning / Alert classification",
+    "Dashboard with filterable environment cards",
+    "Environment management (add, edit, delete environments)",
+    "Favorites system with localStorage persistence",
+    "Dark mode support with full theme persistence",
+    "Accessible color themes for colorblindness (Protanopia, Deuteranopia, Tritanopia)",
+    "Internationalization with Spanish, English, French, and Portuguese support",
+    "User authentication flow with email, Google, and Facebook login",
+    "User profile and settings management with localStorage persistence"
+  ],
+  "publicApiSurface": [
+    "useDarkMode() — hook for toggling and persisting dark mode",
+    "useFavorites(initialEnvironments) — hook for managing favorite environments",
+    "useDateFormat() — hook for date format preference",
+    "STATUS constants: NORMAL, WARNING, ALERT",
+    "QUALITY constants: GOOD, REGULAR, BAD",
+    "IDEAL_RANGES: temperature (18–24°C), humidity (40–60%), co2 (< 1000 ppm), noise (< 50 dB)",
+    "STATUS_COLORS and QUALITY_COLORS mapping",
+    "EnvironmentCard — component for detailed environment display",
+    "EnvironmentSummaryCard — compact environment overview card",
+    "EnvironmentFilters — multi-field filter input component",
+    "FilterBar — dashboard status filter bar",
+    "Routes: /, /signup, /dashboard, /all-environments, /favorites, /profile, /settings, /management"
+  ]
+}
